@@ -1,0 +1,135 @@
+# The crate on every push to main and every pull request: its tests in
+# the cells a runner can reach, its form, its documentation, its
+# packing, its public API on every target, and the latest stable Rust
+# beside the pinned least one. The specs are checked by a job of their
+# own. Actions are pinned by commit.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # The tests in the cells a runner can reach, as the contract asks ("Free
+  # of Tessera", "A small surface"). On x86-64 Linux the plumbing on
+  # software events, and the error of a missing PMU or, on a machine that
+  # has one, real counts; on AArch64 Linux the error of a refused user,
+  # then real counts; on macOS, without kpc, the tests that skip, and the
+  # refusal of Rosetta. Everywhere the tests in release too, since the
+  # loops they count change with optimization. On x86-64 Linux also a dry
+  # run of publishing, Clippy for the targets of the four cells and for
+  # one without a backend, and the public API against its listing for
+  # every target.
+  pmu:
+    name: pmu (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.runner }}
+    env:
+      API_TOOLCHAIN: nightly-2026-09-11
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          key: pmu
+      - name: The crate's tests alone
+        run: cargo test --locked -p pmu --all-features -- --nocapture
+      - name: The crate's tests in release
+        run: cargo test --locked --release -p pmu --all-features -- --nocapture
+      - name: The plumbing on software events, and no PMU or real counts
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          sudo sysctl -w kernel.perf_event_paranoid=2
+          # The label does not choose the machine: most have no PMU, some do.
+          if [ -e /sys/bus/event_source/devices/cpu ]; then
+            PMU_REQUIRE=hardware cargo test --locked -p pmu --all-features -- --nocapture
+          else
+            PMU_REQUIRE=software PMU_EXPECT_ERROR=no-counters \
+              cargo test --locked -p pmu --all-features -- --nocapture
+          fi
+      - name: A user the kernel refuses, then real counts
+        if: matrix.runner == 'ubuntu-24.04-arm'
+        run: |
+          sysctl kernel.perf_event_paranoid
+          PMU_EXPECT_ERROR=permission cargo test --locked -p pmu --all-features -- --nocapture
+          sudo sysctl -w kernel.perf_event_paranoid=2
+          PMU_REQUIRE=hardware cargo test --locked -p pmu --all-features -- --nocapture
+      - name: A virtual Mac without counters, and Rosetta refused
+        if: matrix.runner == 'macos-15'
+        run: |
+          PMU_EXPECT_ERROR=no-counters cargo test --locked -p pmu --all-features -- --nocapture
+          rustup target add x86_64-apple-darwin
+          PMU_EXPECT_ERROR=unsupported \
+            cargo test --locked -p pmu --all-features --target x86_64-apple-darwin -- --nocapture
+      - name: A dry run of publishing, from the packed files
+        if: matrix.runner == 'ubuntu-24.04'
+        run: cargo publish --dry-run --locked -p pmu
+      - name: Clippy for the four cells and a target without a backend
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          targets="x86_64-unknown-linux-gnu aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-freebsd"
+          rustup target add $targets
+          for target in $targets; do
+            cargo clippy --locked -p pmu --all-targets --all-features --target "$target" -- -D warnings
+          done
+      - name: The nightly of the public API's listing
+        if: matrix.runner == 'ubuntu-24.04'
+        run: rustup toolchain install "$API_TOOLCHAIN" --profile minimal
+      - uses: taiki-e/install-action@8ec25d6ca4de8cb6c8261af8377a9b9bab4fa112 # v2
+        if: matrix.runner == 'ubuntu-24.04'
+        with:
+          tool: cargo-public-api@0.51.0
+      - name: The public API against its listing, the same for every target
+        if: matrix.runner == 'ubuntu-24.04'
+        run: |
+          mkdir -p target
+          cargo +"$API_TOOLCHAIN" public-api -p pmu --all-features -ss > target/pmu-public-api.txt
+          diff -u openspec/specs/pmu/public-api.txt target/pmu-public-api.txt
+          targets="aarch64-unknown-linux-gnu aarch64-apple-darwin x86_64-apple-darwin x86_64-unknown-freebsd"
+          rustup target add --toolchain "$API_TOOLCHAIN" $targets
+          for target in $targets; do
+            cargo +"$API_TOOLCHAIN" public-api -p pmu --all-features -ss --target "$target" > "target/pmu-public-api-$target.txt"
+            diff -u openspec/specs/pmu/public-api.txt "target/pmu-public-api-$target.txt"
+          done
+
+  # The form of the code and the documentation: every public item
+  # documented, no warning, every example built as a test.
+  form:
+    name: Form and documentation (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Toolchain of rust-toolchain.toml
+        run: rustup toolchain install
+      - name: The form of the code
+        run: cargo fmt --all -- --check
+      - name: The documentation, warnings denied
+        run: RUSTDOCFLAGS="-D warnings" cargo doc --locked -p pmu --all-features --no-deps
+
+  # The crate on the latest stable Rust, beside the least version the
+  # other jobs pin: a newer compiler must take it too.
+  stable:
+    name: Latest stable Rust (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: The latest stable toolchain
+        run: rustup toolchain install stable --profile minimal
+      - name: The crate's tests on it
+        run: cargo +stable test --locked -p pmu --all-features
