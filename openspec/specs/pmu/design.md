@@ -375,18 +375,23 @@ Refused:
 
 ## The package
 
-The crate lies in `tools/pmu`, among the tools that measure Tessera.
+The crate has a repository of its own and is published on crates.io.
 
 - `publish = true`, which makes its public API a surface of the spec.
-- Its own version, which follows its API, not Tessera's releases.
+- An `include` list: the package holds the crate's code, its tests,
+  its example, the README, the license and the changelog, and none of
+  the specs or the workflows.
+- Versions follow SemVer. Before 1.0 a change that breaks users raises
+  the second number and any other change the third. After 1.0 a break
+  raises the first number, a new feature the second and a fix the
+  third. A higher least Rust version is not a break. `CHANGELOG.md`
+  says what each version changes and what a user must do to move.
 - The license BSD-2-Clause, with a `LICENSE` file beside the manifest,
-  since the license asks that its notice travel with the code. It is
-  permissive like PostgreSQL's, so the crate lives in Tessera's
-  repository, and the license checks of Rust projects know it.
-- The least Rust version is the workspace's. CI builds the crate with
-  exactly that toolchain, so the promise is checked without a second
-  one. When Tessera raises its toolchain, the crate's least version
-  rises with it, in a new minor version.
+  since the license asks that its notice travel with the code. The
+  license checks of Rust projects know it.
+- The least Rust version is the one `rust-toolchain.toml` pins, so CI
+  checks the promise with the toolchain it builds with. A second job
+  tests the crate on the latest stable Rust.
 - The README is the crate's page, and every public item is documented;
   a missing comment fails the build.
 - Dependencies: on Linux for x86-64 and AArch64, `perf-event-open-sys`
@@ -396,15 +401,20 @@ Refused:
 
 - `publish = false`. Its API would not be a surface of a spec, and
   nothing would keep it fit to publish.
-- `crates/pmu`. `crates/` holds the parts of Tessera itself, and the
-  counters are a tool that measures them. Where a crate lies does not
-  decide whether it is published.
-- The license PostgreSQL, the workspace's. It allows the same, but the
-  license checks of Rust users rarely list it.
+- A place in a repository of other crates. A user would take their
+  history with it, and a fix of the counters would wait on their
+  checks.
+- Versions by the calendar, `YY.MINOR.PATCH`. Cargo reads the first
+  number as the one that breaks, so a break within a year would break
+  users' builds on `cargo update`, and each new year would ask them to
+  move for no change.
+- The license PostgreSQL. It allows the same, but the license checks
+  of Rust users rarely list it.
 - `MIT OR Apache-2.0`, the habit of Rust crates. Apache-2.0 adds terms
   that PostgreSQL's license does not have; BSD-2-Clause is closer.
-- A lower Rust version than Tessera's. Keeping that promise needs a
-  second toolchain in CI; it can come when a caller asks for it.
+- A lower Rust version. The code may need no more than 1.85, which its
+  edition asks, but keeping that promise needs a second toolchain in
+  CI; it can come when a user asks for it.
 
 ## How it is checked
 
@@ -487,39 +497,40 @@ FreeBSD, and a dry run of publishing.
 
 ## Files
 
-- `tools/pmu/Cargo.toml`: the package, its feature and its
+- `Cargo.toml`: the package, its feature and its
   dependencies by target
-- `tools/pmu/README.md`: the crate's page: what is counted, the cells
+- `README.md`: the crate's page: what is counted, the cells
   and their privileges, the errors, the known failures
-- `tools/pmu/src/lib.rs`: the counters, the reading and the number of
+- `src/lib.rs`: the counters, the reading and the number of
   the CPU, and the choice of the backend
-- `tools/pmu/src/error.rs`: the error and its kinds, with the fix of
+- `src/error.rs`: the error and its kinds, with the fix of
   each kind
-- `tools/pmu/src/macos.rs`: the kperf backend
-- `tools/pmu/src/linux.rs`: the perf backend: the group, its read and
+- `src/macos.rs`: the kperf backend
+- `src/linux.rs`: the perf backend: the group, its read and
   its errors
-- `tools/pmu/src/core_pmu.rs`: the choice of the core PMU and of its
+- `src/core_pmu.rs`: the choice of the core PMU and of its
   four events, over sysfs
-- `tools/pmu/src/unsupported.rs`: the backend of every other target
-- `tools/pmu/examples/count.rs`: the example that checks a setup
+- `src/unsupported.rs`: the backend of every other target
+- `examples/count.rs`: the example that checks a setup
 - `openspec/specs/pmu/public-api.txt`: the snapshot of the public API
 
 ## Tests
 
-- The unit tests in `tools/pmu/src/core_pmu.rs`: the lists of CPUs, and
+- The unit tests in `src/core_pmu.rs`: the lists of CPUs, and
   the choice over written trees: one x86 PMU, two kinds of x86 cores,
   big and little Arm cores, one PMU over some CPUs, offline CPUs, a
   missing Arm event, a PMU of another kind, no core PMU.
-- The unit tests in `tools/pmu/src/linux.rs`, on Linux: the software
+- The unit tests in `src/linux.rs`, on Linux: the software
   group through the code of the hardware group, the reads of a lost
   group, the kernel's generic ids, and the CPU of the thread.
-- The unit tests in `tools/pmu/src/lib.rs` and
-  `tools/pmu/src/error.rs`: the difference of two readings, a reading
+- The unit tests in `src/lib.rs` and
+  `src/error.rs`: the difference of two readings, a reading
   as data, and the parts of an error; two doctests that must not
   compile, `Counters` moved to or shared with another thread.
-- `tools/pmu/tests/open.rs`, on the machine at hand: a known loop, the
+- `tests/open.rs`, on the machine at hand: a known loop, the
   kernel's work, the error a run expects, a second thread that opens,
   and on a Mac the two kinds of cores.
-- The job "pmu alone" of `.github/workflows/ci.yml` runs them on
-  GitHub's x86-64, Arm and macOS runners, as "Each cell where it can
-  be" says.
+- The job `pmu` of `.github/workflows/ci.yml` runs them, in debug and
+  in release, on GitHub's x86-64, Arm and macOS runners, as "Each cell
+  where it can be" says. The job `stable` runs them on the latest
+  stable Rust.
