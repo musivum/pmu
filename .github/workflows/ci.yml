@@ -141,9 +141,9 @@ jobs:
         run: cargo +stable test --locked -p pmu --all-features
 
   # The public API against the last version on crates.io. The listing
-  # of the job pmu shows every change of the API; cargo-semver-checks
-  # names the changes that break users and the version they need, with
-  # the default features and with all of them.
+  # of the job pmu shows the changes of the API's items; cargo-semver-
+  # checks, with the default features and with all of them, checks that
+  # the manifest's version is enough for what changed.
   semver:
     name: SemVer against crates.io (ubuntu-24.04)
     runs-on: ubuntu-24.04

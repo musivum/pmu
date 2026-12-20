@@ -127,9 +127,10 @@ version:
   its API, and the maintainer decides to hold it.
 
 `CHANGELOG.md` is kept by hand, in the sections Added, Changed, Fixed,
-Deprecated and Breaking, with what a user must do to move. CI checks a
-change of the public API against the last version on crates.io, and
-names the version a break needs.
+Deprecated and Breaking, with what a user must do to move. CI checks
+that the manifest's version is enough for the changes of the public
+API since the last version on crates.io: a break needs a new second
+number before 1.0.
 
 A release is a pull request of the version and the changelog. Once it
 is merged and CI has passed on `main`, the maintainer tags the merged
@@ -143,9 +144,10 @@ git tag -s v0.1.1 -m "pmu 0.1.1" && git push origin v0.1.1
 the manifest's version and points to a commit of `main` on which CI
 passed, and publishes the crate through crates.io's trusted
 publishing, in the environment `release`; no token of crates.io is
-kept. If CI has not passed yet, rerun the workflow once it has. The
-trusted publisher on crates.io names this repository, `release.yml`
-and `release`, and the environment admits only tags `v*`.
+kept. If CI has not passed yet, rerun the workflow once it has. Only
+the repository's administrators may push, move or delete a tag `v*`,
+and the environment admits only such tags. The trusted publisher on
+crates.io names this repository, `release.yml` and `release`.
 
 ## Documents and commits
 
