@@ -499,6 +499,7 @@ FreeBSD, and a dry run of publishing.
 
 - `Cargo.toml`: the package, its feature and its
   dependencies by target
+- `CHANGELOG.md`: what each version changes
 - `README.md`: the crate's page: what is counted, the cells
   and their privileges, the errors, the known failures
 - `src/lib.rs`: the counters, the reading and the number of
