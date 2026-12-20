@@ -1,36 +1,46 @@
 [package]
 name = "pmu"
-# A version of its own: the crate may be published, and its version
-# follows its API, not Tessera's releases.
+# SemVer: before 1.0 a break raises the second number, any other
+# change the third (CONTRIBUTING.md, "Versions and releases").
 version = "0.1.0"
-edition.workspace = true
-rust-version.workspace = true
+edition = "2024"
+# The least Rust version, which rust-toolchain.toml pins for CI; a
+# user who needs an older one brings the change.
+rust-version = "1.98.1"
 license = "BSD-2-Clause"
 description = "Four hardware counters of one thread, in user space, for benchmarks of short code"
-repository = "https://github.com/musivum/tessera"
+repository = "https://github.com/musivum/pmu"
 readme = "README.md"
 keywords = ["pmu", "performance-counters", "benchmark", "kperf", "perf"]
 categories = ["development-tools::profiling", "hardware-support", "os::macos-apis", "os::linux-apis"]
-# A crate meant for use outside Tessera, whose API a spec may name
-# (CONTRIBUTING.md); it is not published on crates.io for now.
 publish = true
+# The package holds the crate alone: no specs, no workflows.
+include = ["Cargo.toml", "LICENSE", "README.md", "CHANGELOG.md", "src/**", "tests/**", "examples/**"]
 
 [features]
 # Serialize and Deserialize for Reading.
 serde = ["dep:serde"]
 
 [dependencies]
-serde = { workspace = true, optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
 
 # The Linux backend: the ABI of perf_event_open, generated from the
 # kernel's headers, and the C library's read, ioctl and sched_getcpu.
 [target.'cfg(all(target_os = "linux", any(target_arch = "x86_64", target_arch = "aarch64")))'.dependencies]
-libc.workspace = true
-perf-event-open-sys.workspace = true
+libc = "0.2"
+perf-event-open-sys = "7"
 
 [dev-dependencies]
-serde_json.workspace = true
-tempfile.workspace = true
+serde_json = "1"
+tempfile = "3"
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+# A path to a panic in the library is a bug to remove, not to rely on:
+# production code says why a value is there instead of unwrapping it.
+# Tests report failures by panicking, which clippy.toml allows there.
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
