@@ -36,6 +36,13 @@ git ignores. CI checks the specs with the version of OpenSpec named in
 5. [openspec/roadmap.md](openspec/roadmap.md): work not done yet, and
    findings that wait for a decision.
 
+The crate was made in Tessera's repository, a PostgreSQL extension
+that runs parts of a query plan in batches, and git keeps that history
+here: the commits of the crate's code, of its spec, and of the change
+that made the spec. Commits before the one that made the manifest
+stand alone build only in Tessera's workspace, and the hashes their
+messages cite are Tessera's.
+
 Where the spec and another text disagree, the spec is right. Where the
 spec and the code or a test disagree, do not choose silently: see
 "Stop and ask".

@@ -172,6 +172,13 @@ counters under the first, whose reads then fail with
 one program at a time, and not while Instruments or `xctrace` records
 counters.
 
+## Versions
+
+Versions follow SemVer. Before 1.0 a change that breaks users raises
+the second number and any other change the third, so `pmu = "0.1"`
+takes every version that does not break. A higher least Rust version
+is not a break. `CHANGELOG.md` says what each version changes.
+
 ## License
 
 BSD-2-Clause, in the file `LICENSE` beside this one.
