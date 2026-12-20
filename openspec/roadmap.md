@@ -18,8 +18,9 @@ crate was a part of Tessera.
 - **What:** Run the tests with `PMU_REQUIRE=hardware` on an x86-64
   Linux machine with a PMU, Intel and AMD, and on a processor with two
   kinds of cores, an Intel of the 12th generation or later or an Arm
-  board with big and little cores, bound and not bound to one kind.
-  Correct what they show.
+  board with big and little cores: bound to one kind with
+  `PMU_REQUIRE=hardware`, and not bound with
+  `PMU_EXPECT_ERROR=mixed-cores`. Correct what they show.
 - **Why:** The cell perf × AVX2 is not sure to count on hardware: most
   of GitHub's x86-64 runners give no PMU, and a job cannot ask for one
   that does. The choice of the core PMU on two kinds of cores is tested
@@ -29,8 +30,7 @@ crate was a part of Tessera.
   a PMU, of the image 20261018.96.1, came in 2 of 25 runs read on
   2026-11-04, and the tests that count passed on it. A Google Cloud C4
   machine gives a guest a PMU with `--performance-monitoring-unit`;
-  Hyper-V gives one only on Intel and only when asked. The README of
-  the crate asks the first user with such a machine to run the tests.
+  Hyper-V gives one only on Intel and only when asked.
 - **Depends on:** such a machine; nothing in code.
 - **Capabilities:** pmu
 - **Size:** small, unless the machine shows a fault.
@@ -56,3 +56,15 @@ Findings the maintainer has not decided on.
   that a requirement runs past 500 characters; CI pins 1.13.2.
   Suggested: shorten the requirements before CI moves on, or stay on
   1.13.2.
+- **A "Verified by" without a test passes the check** (found in the
+  review of the move from Tessera, 2026-12-20; inherited from its
+  check). A scenario that names only a file, `` `src/lib.rs` ``, or a
+  path with an empty text after `::`, passes `check-specs.sh` without
+  naming a test. Suggested: demand a text after `::` for a file of Rust,
+  or drop.
+- **The messages of errors are promised but not tested** (found in the
+  review of the move, 2026-12-20). The spec's scenarios on errors
+  promise what the message of a refusal says, the fix for Rosetta or for
+  a refused user, but `tests/open.rs` checks only the kind of the error.
+  Suggested: a test of each kind's message, or a scenario that promises
+  the kind alone.
