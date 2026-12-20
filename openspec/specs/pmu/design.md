@@ -386,6 +386,12 @@ The crate has a repository of its own and is published on crates.io.
   raises the first number, a new feature the second and a fix the
   third. A higher least Rust version is not a break. `CHANGELOG.md`
   says what each version changes and what a user must do to move.
+- A release is a tag `v<version>` on a commit of `main`. A workflow
+  checks the tag against the manifest and CI's result on the commit,
+  and publishes through crates.io's trusted publishing, so no token of
+  crates.io is kept anywhere. Refused: publishing on every change of
+  the version in `main`, which would leave the maintainer no last look
+  and no signed tag.
 - The license BSD-2-Clause, with a `LICENSE` file beside the manifest,
   since the license asks that its notice travel with the code. The
   license checks of Rust projects know it.
@@ -479,8 +485,12 @@ doctests run as processes at once and would spoil each other's counts.
 **The public API.** CI lists it with `cargo public-api` on the host and
 on four more targets, FreeBSD among them, which has no backend, and
 compares each list with one snapshot, `public-api.txt` beside this
-page. CI also runs Clippy for the four targets of the cells and for
-FreeBSD, and a dry run of publishing.
+page. The listing shows every change of the API and any difference
+between targets; `cargo-semver-checks`, against the last version on
+crates.io, with the default features and with all of them, shows which
+changes break users and what version they need. CI also runs Clippy
+for the four targets of the cells and for FreeBSD, and a dry run of
+publishing.
 
 ## What we decided not to do
 
