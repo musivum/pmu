@@ -23,7 +23,8 @@
 #    requirement's anchor, in any file of the repository, names a
 #    requirement of that spec, in openspec/specs/ or in an open change.
 # 9. Every link of a Markdown file under openspec/ to a file under
-#    src/, tests/ or examples/ leads there from where the file stands once its
+#    src/, tests/ or examples/, with a fragment or without, leads there
+#    from where the file stands once its
 #    change is closed, and a link whose text is an item in backticks,
 #    such as `Table::probe`, leads to the file that declares the item's
 #    last name, or to the module of that name.
@@ -256,7 +257,7 @@ git ls-files -- 'openspec/*.md' | grep -v '^openspec/changes/archive/' |
         BEGIN { %tracked = map { ($_ => 1) } split /\n/, `git ls-files -- src tests examples` }
         (my $home = $ARGV) =~ s{^openspec/changes/[^/]+/specs/}{openspec/specs/};
         my $up = "../" x (($home =~ tr{/}{}));
-        while (/\[([^\]]*)\]\(((?:\.\.\/)*)((?:src|tests|examples)\/[^)#\s]+)\)/g) {
+        while (/\[([^\]]*)\]\(((?:\.\.\/)*)((?:src|tests|examples)\/[^)#\s]+)(?:#[^)\s]*)?\)/g) {
             my ($text, $prefix, $path) = ($1, $2, $3);
             my $line = 1 + (substr($_, 0, $-[0]) =~ tr/\n//);
             my $where = "$ARGV:$line";
