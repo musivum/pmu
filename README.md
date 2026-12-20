@@ -172,6 +172,11 @@ counters under the first, whose reads then fail with
 one program at a time, and not while Instruments or `xctrace` records
 counters.
 
+## Features
+
+- `serde`: `Serialize` and `Deserialize` for [`Reading`], which writes
+  its four counts by name.
+
 ## Versions
 
 Versions follow SemVer. Before 1.0 a change that breaks users raises

@@ -129,8 +129,7 @@ version:
 `CHANGELOG.md` is kept by hand, in the sections Added, Changed, Fixed,
 Deprecated and Breaking, with what a user must do to move. A release is
 one commit of the version and the changelog, then a signed tag
-`v<version>` on it. CI checks a change of the public API against the
-last published version.
+`v<version>` on it.
 
 ## Documents and commits
 
