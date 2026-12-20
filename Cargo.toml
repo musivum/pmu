@@ -44,3 +44,7 @@ unsafe_op_in_unsafe_fn = "deny"
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"
+
+# docs.rs shows the impls of every feature, as CI documents them.
+[package.metadata.docs.rs]
+all-features = true
