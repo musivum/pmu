@@ -35,6 +35,26 @@ crate was a part of Tessera.
 - **Capabilities:** pmu
 - **Size:** small, unless the machine shows a fault.
 
+### release-settings
+
+The settings outside the repository that a release by tag needs. Left
+by the move of the crate to this repository, 2026-12-20.
+
+- **What:** On crates.io, the trusted publisher of the crate: the
+  repository `musivum/pmu`, the workflow `release.yml`, the environment
+  `release`. If wanted, a second owner of the crate: a team of the
+  organization can publish and yank, but only a person who owns it can
+  manage its owners and its trusted publisher.
+- **Why:** Without the trusted publisher the job `publish` of
+  `release.yml` gets no token and fails, before anything is published,
+  so the next version cannot go out by tag.
+- **Known:** 0.1.0 was published by hand. The environment `release`
+  admits only tags `v*`, and only administrators may push such a tag.
+- **Depends on:** the maintainer, who alone can sign in to crates.io
+  as an owner of the crate.
+- **Capabilities:** pmu
+- **Size:** small.
+
 ## Not placed
 
 Findings the maintainer has not decided on.
